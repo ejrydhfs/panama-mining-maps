@@ -96,10 +96,6 @@
       <button data-b="map" class="on">Mapa</button>
       <button data-b="sat">Satélite</button>
     </div>
-    <div class="seg" id="mode">
-      <button data-m="points" class="on">Puntos</button>
-      <button data-m="areas">Áreas</button>
-    </div>
     <div class="sw"><input type="checkbox" id="zones" checked><label for="zones">áreas protegidas</label></div>
     <div class="sw"><input type="checkbox" id="onlyActive"><label for="onlyActive">solo vigentes</label></div>
     <div class="sw"><input type="checkbox" id="onlyCoded"><label for="onlyCoded">solo con código</label></div>
@@ -130,10 +126,12 @@
     <p>Mapa vectorial de los recintos mineros publicados por el MICI (Dirección de
     Recursos Minerales), 2008-2026. No es un catastro oficial: es una reconstrucción
     a partir de las hojas mensuales que el MICI publicó.</p>
-    <h3>Puntos o áreas</h3>
-    <p>Por defecto cada recinto se dibuja como un <b>punto</b> en su centro: la caja que
-    se reconstruye no es el lindero, y dibujarla llena sugiere límites que no existen.
-    «Áreas» muestra la caja envolvente tal como quedó medida.</p>
+    <h3>Áreas</h3>
+    <p>Cada recinto se dibuja como el <b>área medida</b> en la hoja: el rectángulo
+    reconstruido, en la posición y el tamaño que tiene en la fuente. El popup repite
+    la misma geometría (superficie y coordenadas W,S,E,N) que se está viendo, para que
+    el dato y el dibujo se puedan contrastar. Sigue siendo una caja envolvente, no un
+    lindero legal.</p>
     <h3>De dónde sale cada dato</h3>
     <p><b>2008-2021</b> — geometría leída de los DWG oficiales (capas de contratos y
     solicitudes), convertida de UTM 17N a WGS84.<br>
@@ -151,12 +149,12 @@
     del mes que estás viendo.</p>
     <h3>Límites conocidos</h3>
     <ul>
-      <li>La era PDF es aproximada: se pierden recintos ocultos bajo etiquetas y las cajas son envolventes.</li>
+      <li>La era PDF es aproximada: se pierden recintos ocultos bajo etiquetas y las áreas son cajas envolventes.</li>
       <li>Meses sin tabla publicada (2022-01…05, 2022-12, 2023-11) no se pueden filtrar por vigencia.</li>
       <li>Huecos de publicación: 2018 ene-nov, 2020 ene-jul, 2021 ago-nov, 2022 jul/oct, 2023 dic, 2024 ene-jun y nov-dic.</li>
     </ul>
     <h3>Riesgo de atribución</h3>
-    <p>Las cajas son <b>envolventes</b>, no linderos legales. Una ficha (empresa,
+    <p>Las áreas son <b>cajas envolventes</b>, no linderos legales. Una ficha (empresa,
     hectáreas, estado) sólo se muestra cuando el código impreso coincide con una fila
     de la tabla LISTADO de ese mismo mes; si no, el recinto aparece como
     <b>«sin ficha · atribución no verificada»</b>. Los meses sin tabla publicada no
@@ -192,6 +190,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=102"></script>
+<script src="app.js?v=103"></script>
 </body>
 </html>

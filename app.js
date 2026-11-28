@@ -12,7 +12,7 @@ const COLOR = Object.fromEntries(CATS.map(([k, , c]) => [k, c]));
 const state = {
   boxes: {}, sheets: {}, dates: [], i: 0, playing: null,
   active: new Set(CATS.map(c => c[0])), layer: null,
-  codes: {}, lic: {}, licOk: false, onlyActive: false, onlyCoded: false, evidence: {}, kindFlags: {}, unreliable: new Set(), rowIdx: {}, renderMode: 'points', codeCheck: {}, georef: {}
+  codes: {}, lic: {}, licOk: false, onlyActive: false, onlyCoded: false, evidence: {}, kindFlags: {}, unreliable: new Set(), rowIdx: {}, codeCheck: {}, georef: {}
 };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,6 +30,12 @@ const fmtHa = v => {
   if (typeof v === 'number') return v.toLocaleString('es', { maximumFractionDigits: 2 }) + ' ha';
   const s = String(v).trim();
   return /ha\b/i.test(s) ? s : s + ' ha';
+};
+const boxGeom = (w, s, e, t) => {
+  const km2 = (e - w) * 111.32 * Math.cos((s + t) / 2 * Math.PI / 180) * (t - s) * 110.57;
+  const ha = n => n.toLocaleString('es', { maximumFractionDigits: 2 });
+  const ll = n => n.toLocaleString('es', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+  return `superficie dibujada: <b>${ha(km2 * 100)} ha</b> · W,S,E,N: ${ll(w)}, ${ll(s)}, ${ll(e)}, ${ll(t)}`;
 };
 
 const map = L.map('map', { zoomControl: true, renderer: L.canvas({ padding: 0.5 }) }).setView([8.5, -80.1], 7);
@@ -223,6 +229,7 @@ function render(i) {
         if (kf) st = `⚠ la tabla del mes lo lista como ${kf} — categoría dudosa · ` + st;
         if (st) bits.push(`<span style="color:#8b96a5">${esc(trunc(st, 160))}</span>`);
         if (src) bits.push(src);
+        bits.push(`<span style="color:#8b96a5;font-size:11px">${boxGeom(w, s, e, t)}</span>`);
         const rep = `https://github.com/ejrydhfs/panama-mining-maps/issues/new?title=` +
           encodeURIComponent(`Error ${date} ${kind} ${code}`) +
           `&body=` + encodeURIComponent(`Mes: ${date}\nCategoría: ${kind}\nCódigo: ${code}\nPolígono (W,S,E,N): ${w},${s},${e},${t}\n\nQué está mal y por qué:`);
@@ -231,16 +238,11 @@ function render(i) {
           `<a href="legal.html" target="_blank" rel="noopener">aviso legal</a></span>`);
         popup = `<div class="tt">${bits.join('<br>')}</div>`;
       } else {
-        popup = `<div class="tt"><b>${name}</b><br>${((e - w) * 104).toFixed(1)} × ${((t - s) * 110).toFixed(1)} km` +
-          `<br><span style="color:#8b96a5">${s.toFixed(3)}, ${w.toFixed(3)}</span></div>`;
+        popup = `<div class="tt"><b>${name}</b><br><span style="color:#8b96a5">${boxGeom(w, s, e, t)}</span></div>`;
       }
-      const shape = state.renderMode === 'areas'
-        ? L.rectangle([[s, w], [t, e]], { renderer: boxRenderer, color: col, weight: 1, opacity: .9,
-                                           fillColor: col, fillOpacity: .16 })
-        : L.circleMarker([(s + t) / 2, (w + e) / 2], { renderer: boxRenderer, radius: 3.2,
-                                                       color: col, weight: 1, opacity: .95,
-                                                       fillColor: col, fillOpacity: .85 });
-      shape.bindPopup(popup, { closeButton: false }).addTo(g);
+      L.rectangle([[s, w], [t, e]], { renderer: boxRenderer, color: col, weight: 1, opacity: .9,
+                                      fillColor: col, fillOpacity: .16 })
+        .bindPopup(popup, { closeButton: false }).addTo(g);
     }
   }
   state.layer = g.addTo(map);
@@ -266,12 +268,6 @@ function bind() {
   play.onclick = () => {
     if (state.playing) { clearInterval(state.playing); state.playing = null; play.textContent = '▶︎'; }
     else { play.textContent = '❚❚'; state.playing = setInterval(() => render((state.i + 1) % state.dates.length), 850); }
-  };
-  document.getElementById('mode').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    [...e.currentTarget.children].forEach(c => c.classList.toggle('on', c === b));
-    state.renderMode = b.dataset.m;
-    render(state.i);
   };
   document.getElementById('base').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;

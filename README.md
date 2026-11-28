@@ -4,6 +4,11 @@ Mapa web (Leaflet) que reconstruye los recintos mineros publicados por el
 **MICI / Dirección de Recursos Minerales** de Panamá. **Todo el contenido es
 vectorial: el sitio no incluye ninguna imagen.**
 
+Cada recinto se dibuja como el **área reconstruida**: el rectángulo en la
+posición y el tamaño que se midieron en la fuente. El popup repite esa misma
+geometría (superficie y coordenadas `W,S,E,N`) junto con la ficha y el enlace a
+la tabla que la respaldan.
+
 - **2008-07 → 2021-07** — 166 839 cajas extraídas de los **DWG** oficiales
   (geometría vectorial real, UTM 17N → WGS84).
 - **2021-12 → 2026-10** — 51 533 cajas obtenidas por **reconocimiento de imagen**
